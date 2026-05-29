@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Superpowers 全生命周期 AI 工程開發學</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reset.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/theme/night.css" />
+  <script src="https://cdn.jsdelivr.net/npm/wordcloud@1.2.2/src/wordcloud2.min.js"></script>
+  <style>
+    /* === 全域變數 === */
+    :root {
+      --accent:  #e8643a;
+      --accent2: #4fc3f7;
+      --success: #81c784;
+      --warn:    #ffb74d;
+      --bg-dark: #0d1117;
+      --bg-mid:  #1a1a2e;
+    }
+
+    body { background: var(--bg-dark); }
+
+    .reveal {
+      font-family: 'Segoe UI', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif;
+    }
+    .reveal h1, .reveal h2, .reveal h3 {
+      font-family: 'Segoe UI', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .reveal h1 { font-size: 2em; }
+    .reveal h2 { font-size: 1.45em; color: var(--accent2); }
+    .reveal .progress { color: var(--accent); }
+    .reveal .fragment { opacity: 0.15; }
+    .reveal .fragment.visible { opacity: 1; }
+
+    /* === BG Gradient overlays (draw skill fallback) === */
+    .bg-cover {
+      background: radial-gradient(ellipse at 30% 40%, rgba(79,195,247,0.18) 0%, transparent 60%),
+                  radial-gradient(ellipse at 75% 65%, rgba(232,100,58,0.15) 0%, transparent 55%),
+                  linear-gradient(135deg, #0d1117 0%, #0f1b2d 50%, #0d1117 100%);
+    }
+    .bg-harness {
+      background: radial-gradient(ellipse at 20% 50%, rgba(232,100,58,0.2) 0%, transparent 60%),
+                  radial-gradient(ellipse at 80% 30%, rgba(255,183,77,0.12) 0%, transparent 50%),
+                  linear-gradient(135deg, #0d1117 0%, #1a0f0a 50%, #0d1117 100%);
+    }
+    .bg-agent {
+      background: radial-gradient(ellipse at 50% 20%, rgba(129,199,132,0.18) 0%, transparent 55%),
+                  radial-gradient(ellipse at 80% 80%, rgba(79,195,247,0.15) 0%, transparent 50%),
+                  linear-gradient(135deg, #0d1117 0%, #0a1a0f 50%, #0d1117 100%);
+    }
+    .bg-conclusion {
+      background: radial-gradient(ellipse at 50% 50%, rgba(79,195,247,0.2) 0%, transparent 65%),
+                  radial-gradient(ellipse at 20% 80%, rgba(129,199,132,0.15) 0%, transparent 50%),
+                  linear-gradient(135deg, #0d1117 0%, #0d1a2e 50%, #0d1117 100%);
+    }
+
+    /* === 封面 === */
+    .title-slide { text-align: center; padding: 20px; }
+    .title-slide .tag {
+      display: inline-block;
+      background: var(--accent);
+      color: #fff;
+      padding: 5px 18px;
+      border-radius: 20px;
+      font-size: 0.5em;
+      letter-spacing: 0.1em;
+      margin-bottom: 1em;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+    .title-slide .subtitle { font-size: 0.65em; color: #aaa; margin-top: 0.5em; }
+    .title-slide .author   { margin-top: 1.8em; font-size: 0.45em; color: #888; }
+    .title-glow {
+      text-shadow: 0 0 40px rgba(79,195,247,0.4), 0 0 80px rgba(79,195,247,0.15);
+      color: #fff !important;
+    }
+
+    /* === 七步驟 icon grid === */
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-top: 0.5em;
+    }
+    .step-card {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 12px;
+      padding: 14px 10px;
+      text-align: center;
+      transition: transform 0.2s;
+    }
+    .step-card:hover { transform: translateY(-3px); }
+    .step-card .step-num {
+      display: inline-block;
+      width: 28px; height: 28px;
+      line-height: 28px;
+      background: var(--accent);
+      border-radius: 50%;
+      font-size: 0.45em;
+      font-weight: 800;
+      color: #fff;
+      margin-bottom: 8px;
+    }
+    .step-card .step-icon { font-size: 1.4em; margin-bottom: 6px; }
+    .step-card .step-title { font-size: 0.42em; font-weight: 700; color: var(--accent2); margin-bottom: 4px; }
+    .step-card .step-desc  { font-size: 0.33em; color: #999; line-height: 1.5; }
+
+    /* === TDD 圖標卡 === */
+    .adv-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; margin-top: 0.6em; }
+    .adv-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 0.6em; }
+    .adv-card {
+      background: rgba(255,255,255,0.05);
+      border-top: 4px solid var(--accent2);
+      border-radius: 10px;
+      padding: 18px 14px;
+      text-align: center;
+    }
+    .adv-card.orange { border-top-color: var(--accent); }
+    .adv-card.green  { border-top-color: var(--success); }
+    .adv-card.warn   { border-top-color: var(--warn); }
+    .adv-card .adv-icon { font-size: 2em; margin-bottom: 10px; }
+    .adv-card .adv-title { font-size: 0.5em; font-weight: 700; color: var(--accent2); margin-bottom: 6px; }
+    .adv-card.orange .adv-title { color: var(--accent); }
+    .adv-card.green  .adv-title { color: var(--success); }
+    .adv-card.warn   .adv-title { color: var(--warn); }
+    .adv-card .adv-desc  { font-size: 0.4em; color: #bbb; line-height: 1.65; }
+
+    /* === HARD-GATE 強調卡 === */
+    .gate-box {
+      background: rgba(232,100,58,0.1);
+      border: 2px solid rgba(232,100,58,0.5);
+      border-radius: 14px;
+      padding: 20px 24px;
+      margin-top: 0.8em;
+    }
+    .gate-box .gate-title { font-size: 0.58em; font-weight: 800; color: var(--accent); margin-bottom: 10px; letter-spacing: 0.05em; }
+    .gate-box .gate-desc  { font-size: 0.44em; color: #ddd; line-height: 1.7; }
+    .gate-code {
+      display: inline-block;
+      background: rgba(0,0,0,0.4);
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 6px;
+      padding: 3px 10px;
+      font-family: 'Consolas', 'Courier New', monospace;
+      color: var(--warn);
+      font-size: 0.9em;
+    }
+    .harness-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 0.8em; }
+    .harness-card {
+      background: rgba(255,255,255,0.04);
+      border-radius: 10px;
+      border-left: 4px solid var(--accent2);
+      padding: 16px;
+    }
+    .harness-card.red-card { border-left-color: var(--accent); }
+    .harness-card .hc-title { font-size: 0.48em; font-weight: 700; color: var(--accent2); margin-bottom: 8px; }
+    .harness-card.red-card .hc-title { color: var(--accent); }
+    .harness-card .hc-desc  { font-size: 0.4em; color: #ccc; line-height: 1.7; }
+
+    /* === VIZ 滑桿 === */
+    .viz-wrapper { position: relative; height: 360px; border-radius: 14px; overflow: hidden; margin-top: 0.8em; }
+    #viz-before, #viz-after {
+      position: absolute; inset: 0;
+      display: flex; align-items: center;
+      padding: 28px;
+      box-sizing: border-box;
+    }
+    #viz-before {
+      background: rgba(232,100,58,0.12);
+      border: 1px solid rgba(232,100,58,0.3);
+    }
+    #viz-after {
+      background: rgba(79,195,247,0.12);
+      border: 1px solid rgba(79,195,247,0.3);
+      clip-path: inset(0 100% 0 0);
+    }
+    #viz-divider {
+      position: absolute; top: 0; left: 0; width: 3px; height: 100%;
+      background: linear-gradient(to bottom, transparent, #4fc3f7, transparent);
+      box-shadow: 0 0 14px #4fc3f7;
+      pointer-events: none;
+      z-index: 10;
+    }
+    .viz-label-left, .viz-label-right {
+      position: absolute; top: 10px;
+      font-size: 0.38em; font-weight: 800;
+      padding: 4px 12px; border-radius: 12px;
+      transition: opacity 0.3s;
+    }
+    .viz-label-left  { left: 14px;  background: var(--accent);  color: #fff; }
+    .viz-label-right { right: 14px; background: var(--accent2); color: #0d1117; }
+    .viz-content { font-size: 0.43em; line-height: 1.8; color: #ddd; }
+    .viz-content h3 { font-size: 1.15em; margin-bottom: 10px; }
+    .viz-content ul { list-style: none; padding: 0; margin: 0; }
+    .viz-content ul li::before { content: '✦ '; opacity: 0.6; }
+    .viz-slider-wrap { margin-top: 12px; }
+    .viz-slider-wrap input[type=range] {
+      width: 100%;
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 3px;
+      outline: none;
+    }
+    .viz-slider-wrap input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 20px; height: 20px;
+      border-radius: 50%;
+      background: var(--accent2);
+      box-shadow: 0 0 10px rgba(79,195,247,0.7);
+      cursor: pointer;
+    }
+    .viz-slider-hint { text-align: center; font-size: 0.38em; color: #666; margin-top: 6px; }
+
+    /* === 多智能體三角 === */
+    .agent-triangle {
+      display: flex; justify-content: center; gap: 16px;
+      flex-wrap: wrap; margin-top: 0.6em;
+    }
+    .agent-card {
+      background: rgba(255,255,255,0.05);
+      border-radius: 14px;
+      padding: 20px 16px;
+      text-align: center;
+      width: 220px;
+      position: relative;
+    }
+    .agent-card.implementer { border: 2px solid var(--accent2); }
+    .agent-card.spec-rev    { border: 2px solid var(--warn); }
+    .agent-card.qual-rev    { border: 2px solid var(--success); }
+    .agent-card .ag-icon  { font-size: 2.2em; margin-bottom: 8px; }
+    .agent-card .ag-title { font-size: 0.48em; font-weight: 800; margin-bottom: 6px; }
+    .agent-card.implementer .ag-title { color: var(--accent2); }
+    .agent-card.spec-rev    .ag-title { color: var(--warn); }
+    .agent-card.qual-rev    .ag-title { color: var(--success); }
+    .agent-card .ag-prompt {
+      font-size: 0.34em; color: #888;
+      font-family: 'Consolas', monospace;
+      background: rgba(0,0,0,0.3);
+      border-radius: 6px; padding: 4px 8px; margin-bottom: 8px;
+    }
+    .agent-card .ag-desc  { font-size: 0.38em; color: #bbb; line-height: 1.6; }
+    .agent-result {
+      background: rgba(129,199,132,0.1);
+      border: 1px solid rgba(129,199,132,0.35);
+      border-radius: 10px;
+      padding: 14px 18px;
+      margin-top: 0.8em;
+      font-size: 0.44em;
+      color: #ccc;
+      text-align: center;
+    }
+    .agent-result strong { color: var(--success); }
+
+    /* === 結論卡 === */
+    .conclusion-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 0.8em; }
+    .conclusion-card { border-radius: 12px; padding: 20px; font-size: 0.44em; }
+    .conclusion-card.positive {
+      background: rgba(79,195,247,0.1);
+      border: 1px solid rgba(79,195,247,0.35);
+    }
+    .conclusion-card.caution {
+      background: rgba(255,183,77,0.08);
+      border: 1px solid rgba(255,183,77,0.3);
+    }
+    .conclusion-card .cc-title {
+      font-size: 1.3em; font-weight: 700; margin-bottom: 10px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .conclusion-card.positive .cc-title { color: var(--accent2); }
+    .conclusion-card.caution  .cc-title { color: var(--warn); }
+    .conclusion-card ul { list-style: none; padding: 0; margin: 0; color: #ccc; line-height: 1.9; }
+    .conclusion-card ul li::before { content: "→ "; opacity: 0.6; }
+
+    /* === 數字閃亮 === */
+    .stat-row { display: flex; gap: 18px; justify-content: center; margin-top: 1em; }
+    .stat-card {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 14px;
+      padding: 20px 30px;
+      text-align: center;
+      flex: 1;
+    }
+    .stat-card .num   { font-size: 2em; font-weight: 900; color: var(--accent); line-height: 1; }
+    .stat-card .label { font-size: 0.42em; color: #ccc; margin-top: 8px; }
+
+    /* === LIVE pulse === */
+    @keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:0.55;} }
+    @keyframes glow { 0%,100%{box-shadow:0 0 20px rgba(79,195,247,0.3);} 50%{box-shadow:0 0 40px rgba(79,195,247,0.6);} }
+
+    /* === 封底 === */
+    .end-slide { text-align: center; }
+    .end-slide .big { font-size: 3.5em; margin-bottom: 0.2em; }
+    .end-slide .tagline { font-size: 0.6em; color: #aaa; }
+
+    /* === TDD 循環圖 === */
+    .tdd-cycle {
+      display: flex; align-items: center; justify-content: center;
+      gap: 0; margin: 0.7em 0;
+    }
+    .tdd-node {
+      width: 110px; height: 110px;
+      border-radius: 50%;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      font-size: 0.42em; font-weight: 800;
+      text-align: center;
+      position: relative;
+    }
+    .tdd-node.red  { background: rgba(232,100,58,0.2); border: 3px solid var(--accent); color: var(--accent); }
+    .tdd-node.green { background: rgba(129,199,132,0.2); border: 3px solid var(--success); color: var(--success); }
+    .tdd-node.blue  { background: rgba(79,195,247,0.2); border: 3px solid var(--accent2); color: var(--accent2); }
+    .tdd-node .node-icon { font-size: 1.8em; margin-bottom: 4px; }
+    .tdd-arrow { font-size: 1.4em; color: rgba(255,255,255,0.3); margin: 0 4px; }
+    .tdd-sub { font-size: 0.38em; color: #999; text-align: center; margin-top: 0.5em; }
+
+    /* wc 互動區 font-size overrides */
+    .reveal section .wc-section-wrapper { font-size: 1em; }
+  </style>
+</head>
+<body>
+<div class="reveal">
+  <div class="slides">
+
+    <!-- ① 封面 -->
+    <section class="bg-cover" style="height:100%;">
+      <div class="title-slide" style="padding-top:30px;">
+        <div class="tag">🚀 AI Engineering · 2026</div>
+        <h1 class="title-glow" style="font-size:1.8em; line-height:1.25; margin:0 0 0.15em;">
+          Superpowers<br>
+          <span style="color:var(--accent2);">全生命周期</span><br>
+          AI 工程開發學
+        </h1>
+        <p class="subtitle">從 V1 Demo 衝刺到 V2 工業級交付的七步驟工程框架</p>
+        <div style="margin-top:1.6em; display:flex; justify-content:center; gap:16px; font-size:0.42em; color:#777;">
+          <span>📌 七步驟工作流</span>
+          <span>🔒 HARD-GATE 門禁</span>
+          <span>🤖 多智能體協作</span>
+          <span>🧪 TDD 強制循環</span>
+        </div>
+        <p class="author">Superpowers Framework · 2026 年 5 月 29 日</p>
+      </div>
+    </section>
+
+    <!-- ② 破冰文字雲 -->
+    <section id="slide-wordcloud">
+      <h2 style="font-size:1em; margin-bottom:0.3em;">
+        💬 你覺得「讓 AI 寫程式」最大的風險是什麼？
+      </h2>
+      <div style="display:grid; grid-template-columns:240px 1fr; gap:12px; height:450px;">
+        <!-- 左欄：輸入 + 排行 -->
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          <div style="background:rgba(255,255,255,0.06); border-radius:10px; padding:14px;">
+            <div style="font-size:0.38em; color:var(--accent2); font-weight:700; margin-bottom:8px;">輸入你的答案</div>
+            <input id="wc-input" type="text" placeholder="輸入關鍵詞（最多 10 字）…" maxlength="20"
+              style="width:100%; padding:8px 12px; border-radius:8px; border:1px solid rgba(79,195,247,0.3);
+                     background:rgba(255,255,255,0.08); color:#fff; font-size:13px;
+                     box-sizing:border-box; font-family:inherit; outline:none;" />
+            <button id="wc-btn"
+              style="width:100%; margin-top:8px; padding:9px; background:var(--accent2); color:#0d1117;
+                     border:none; border-radius:8px; font-weight:700; font-size:13px; cursor:pointer;">
+              送出 ↵
+            </button>
+          </div>
+          <div style="background:rgba(255,255,255,0.06); border-radius:10px; padding:14px; flex:1; overflow:hidden; display:flex; flex-direction:column;">
+            <div style="font-size:0.38em; color:var(--accent2); font-weight:700; margin-bottom:8px;">
+              熱門關鍵詞
+              <span style="display:inline-block; background:#ff4757; color:#fff; padding:2px 7px;
+                           border-radius:10px; font-size:0.85em; animation:pulse 1.5s infinite; margin-left:4px;">LIVE</span>
+            </div>
+            <div id="wc-list" style="font-size:0.34em; overflow-y:auto; flex:1; color:#ccc;"></div>
+            <div style="margin-top:8px; font-size:0.32em; color:#666; border-top:1px solid rgba(255,255,255,0.08); padding-top:6px;">
+              總提交：<span id="wc-total" style="color:var(--accent); font-weight:700;">0</span>
+              不同答案：<span id="wc-unique" style="color:var(--accent2); font-weight:700;">0</span>
+            </div>
+          </div>
+        </div>
+        <!-- 右欄：文字雲 -->
+        <div style="background:rgba(255,255,255,0.04); border-radius:12px; overflow:hidden;
+                    position:relative; border:1px solid rgba(255,255,255,0.07);">
+          <canvas id="wc-canvas" style="width:100%; height:100%; display:block;"></canvas>
+          <div id="wc-empty" style="position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
+                                     color:#444; font-size:0.42em; text-align:center;
+                                     pointer-events:none; line-height:2.2;">
+            輸入第一個答案<br>文字雲就會出現 ✨
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ③ 核心理念：V1 vs V2 with VIZ -->
+    <section class="bg-harness" style="height:100%;">
+      <h2>核心理念：從 V1 到 V2 的工程進化</h2>
+      <div class="viz-wrapper">
+        <div id="viz-before">
+          <div class="viz-content">
+            <h3 style="color:var(--accent);">❌ V1 模式：一發命中幻想</h3>
+            <ul>
+              <li>5–15 分鐘內快速產出 Demo</li>
+              <li>依賴 AI 的「天才直覺」</li>
+              <li>大量未處理邊界情況</li>
+              <li>隱藏漏洞在上線後才爆發</li>
+              <li>沒有規格、沒有測試、沒有審查</li>
+            </ul>
+          </div>
+        </div>
+        <div id="viz-after">
+          <div class="viz-content">
+            <h3 style="color:var(--accent2);">✅ V2 工程紀律：強制流程</h3>
+            <ul>
+              <li>數小時前期規劃與規格撰寫</li>
+              <li>透過流程約束 AI 行為</li>
+              <li>Critical Error 在本地 Review 暴露</li>
+              <li>TDD 確保每行程式碼有測試覆蓋</li>
+              <li>交付工業級、可維護的程式碼</li>
+            </ul>
+          </div>
+        </div>
+        <div id="viz-divider"></div>
+        <div class="viz-label-left" id="lbl-left">V1 幻想</div>
+        <div class="viz-label-right" id="lbl-right">V2 工程</div>
+      </div>
+      <div class="viz-slider-wrap">
+        <input id="viz-slider" type="range" min="0" max="100" value="0">
+        <div class="viz-slider-hint">← 拖曳滑桿對比兩種思維模式 →</div>
+      </div>
+    </section>
+
+    <!-- ④ 七步驟工作流 -->
+    <section>
+      <h2>Superpowers 七步驟工作流總覽</h2>
+      <div class="steps-grid">
+        <div class="step-card fragment">
+          <div class="step-num">1</div>
+          <div class="step-icon">💡</div>
+          <div class="step-title">Brainstorming</div>
+          <div class="step-desc">工程化對話<br>撰寫規格 Spec</div>
+        </div>
+        <div class="step-card fragment">
+          <div class="step-num">2</div>
+          <div class="step-icon">🌿</div>
+          <div class="step-title">Git Worktrees</div>
+          <div class="step-desc">建立隔離環境<br>避免污染主分支</div>
+        </div>
+        <div class="step-card fragment">
+          <div class="step-num">3</div>
+          <div class="step-icon">📋</div>
+          <div class="step-title">Writing Plans</div>
+          <div class="step-desc">拆解為 2–5 分鐘<br>微型子任務</div>
+        </div>
+        <div class="step-card fragment">
+          <div class="step-num">4</div>
+          <div class="step-icon">🤖</div>
+          <div class="step-title">Subagent Dev</div>
+          <div class="step-desc">三個 Agent<br>互相制衡執行</div>
+        </div>
+        <div class="step-card fragment" style="grid-column: span 1;">
+          <div class="step-num">5</div>
+          <div class="step-icon">🧪</div>
+          <div class="step-title">TDD</div>
+          <div class="step-desc">先寫測試<br>再寫實作</div>
+        </div>
+        <div class="step-card fragment">
+          <div class="step-num">6</div>
+          <div class="step-icon">🔍</div>
+          <div class="step-title">Code Review</div>
+          <div class="step-desc">系統性審查<br>問題分級處理</div>
+        </div>
+        <div class="step-card fragment" style="grid-column: span 2;">
+          <div class="step-num">7</div>
+          <div class="step-icon">🏁</div>
+          <div class="step-title">Finishing a Branch</div>
+          <div class="step-desc">4 項強制收尾動作 · 拒絕殭屍代碼 · 確保分支可安全合併</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ⑤ Harness 與 HARD-GATE -->
+    <section class="bg-harness" style="height:100%;">
+      <h2>底層防線：Harness 工程與 HARD-GATE 門禁</h2>
+      <div class="harness-grid">
+        <div class="harness-card fragment">
+          <div class="hc-title">🔧 Harness 工程</div>
+          <div class="hc-desc">
+            大型語言模型本質上<strong style="color:var(--warn);">不可靠、容易偷懶</strong>。<br><br>
+            Harness 透過 <strong style="color:var(--accent2);">Hook 注入</strong> 與
+            <strong style="color:var(--accent2);">惰性載入</strong> 機制，
+            在流程層面強制約束 AI 行為——
+            不是要求 AI「更聰明」，而是讓它<strong style="color:var(--success);">無法偷懶</strong>。
+          </div>
+        </div>
+        <div class="harness-card red-card fragment">
+          <div class="hc-title">🚫 HARD-GATE 驗證門</div>
+          <div class="hc-desc">
+            在規格尚未確認前，自動觸發強指令：<br><br>
+            <span class="gate-code">Don't write code yet</span><br><br>
+            搭配 <strong style="color:var(--accent);">Red Flags 表單攔截</strong>，
+            確保 AI <strong>絕對無法偷跑</strong>寫出任何一行程式碼，
+            直到規格 100% 確認。
+          </div>
+        </div>
+      </div>
+      <div class="gate-box fragment">
+        <div class="gate-title">⚠️ 核心哲學：不改變模型，而是限制行為</div>
+        <div class="gate-desc">
+          問題不在於 AI 不夠聰明，而在於沒有強制它走正確的流程。
+          Harness 就是那道讓「捷徑」消失的工程牆。
+        </div>
+      </div>
+    </section>
+
+    <!-- ⑥ TDD 實作紀律 -->
+    <section>
+      <h2>實作紀律：TDD 循環與強制刪除機制</h2>
+
+      <div class="tdd-cycle fragment">
+        <div class="tdd-node red">
+          <div class="node-icon">🔴</div>
+          RED<br><span style="font-size:0.8em;font-weight:400;">寫失敗測試</span>
+        </div>
+        <div class="tdd-arrow">→</div>
+        <div class="tdd-node green">
+          <div class="node-icon">🟢</div>
+          GREEN<br><span style="font-size:0.8em;font-weight:400;">最小實作</span>
+        </div>
+        <div class="tdd-arrow">→</div>
+        <div class="tdd-node blue">
+          <div class="node-icon">🔵</div>
+          REFACTOR<br><span style="font-size:0.8em;font-weight:400;">重構優化</span>
+        </div>
+        <div class="tdd-arrow" style="color:rgba(255,255,255,0.15);">⟳</div>
+      </div>
+      <div class="tdd-sub fragment">每個循環限制在 <strong style="color:var(--accent);">2–5 分鐘</strong>內完成，確保範圍可控</div>
+
+      <div class="adv-grid-2" style="margin-top:1em;">
+        <div class="adv-card orange fragment">
+          <div class="adv-icon">🗑️</div>
+          <div class="adv-title">強制刪除機制</div>
+          <div class="adv-desc">
+            AI 違規跳過測試直接寫程式碼時，系統下達：<br>
+            <span class="gate-code" style="font-size:0.85em;">Delete means delete</span><br>
+            <span class="gate-code" style="font-size:0.85em;">Don't look at it</span><br><br>
+            強制刪除所有違規代碼，重新來過。
+          </div>
+        </div>
+        <div class="adv-card fragment">
+          <div class="adv-icon">🧠</div>
+          <div class="adv-title">心理學應用</div>
+          <div class="adv-desc">
+            利用<strong style="color:var(--accent2);">沉沒成本</strong>與
+            <strong style="color:var(--accent2);">損失厭惡</strong>心理——<br><br>
+            讓 AI「知道」違規就等於失去已完成的工作，
+            從而<strong style="color:var(--success);">主動遵守先寫測試</strong>的紀律。
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ⑦ 多智能體架構 -->
+    <section class="bg-agent" style="height:100%;">
+      <h2>多智能體協作架構</h2>
+      <div class="agent-triangle">
+        <div class="agent-card implementer fragment">
+          <div class="ag-icon">👨‍💻</div>
+          <div class="ag-title">實作者<br>Implementer</div>
+          <div class="ag-prompt">prompt: "write code"</div>
+          <div class="ag-desc">專心根據 Spec<br>寫出程式碼<br>不做其他判斷</div>
+        </div>
+        <div class="agent-card spec-rev fragment">
+          <div class="ag-icon">📐</div>
+          <div class="ag-title">規格審查者<br>Spec-Reviewer</div>
+          <div class="ag-prompt">prompt: "verify spec"</div>
+          <div class="ag-desc">驗證功能是否<br>符合 Spec<br>不符合即強制退回</div>
+        </div>
+        <div class="agent-card qual-rev fragment">
+          <div class="ag-icon">🛡️</div>
+          <div class="ag-title">品質審查者<br>Code-Quality</div>
+          <div class="ag-prompt">prompt: "review quality"</div>
+          <div class="ag-desc">專注把關<br>程式碼品質<br>與工程標準</div>
+        </div>
+      </div>
+      <div class="agent-result fragment">
+        ✅ <strong>實戰成果：</strong>三方協作成功攔截
+        <span style="background:rgba(232,100,58,0.2); border:1px solid var(--accent); border-radius:6px; padding:2px 10px; font-family:monospace;">
+          hardcoded localhost:7777
+        </span>
+        等 Critical 錯誤——單一視角根本看不見的盲點。
+      </div>
+    </section>
+
+    <!-- ⑧ 投票 -->
+    <section id="slide-poll">
+      <h2 style="font-size:1.15em;">📊 你願意花多少時間在「寫規格 + 計畫」上？</h2>
+      <p style="font-size:0.48em; color:#888; margin-top:0.2em; margin-bottom:0.6em;">
+        （Superpowers 建議：前期花 95 分鐘，換取後期 80% 效率提升）
+      </p>
+      <div id="poll-options" style="display:flex; flex-direction:column; gap:10px;"></div>
+      <div style="font-size:0.38em; color:#666; text-align:center; margin-top:0.8em;">
+        已投票：<span id="poll-total" style="color:var(--accent); font-weight:700;">0</span> 人
+      </div>
+    </section>
+
+    <!-- ⑨ 結論：除錯左移 -->
+    <section class="bg-conclusion" style="height:100%;">
+      <h2>結論：除錯左移 (Shift-Left) 的真實效益</h2>
+      <div class="stat-row fragment">
+        <div class="stat-card">
+          <div class="num">80<span style="font-size:0.4em; font-weight:400;">%</span></div>
+          <div class="label">白做工消除率<br>前期規格讓後續實作不走冤枉路</div>
+        </div>
+        <div class="stat-card">
+          <div class="num">95<span style="font-size:0.4em; font-weight:400;">分鐘</span></div>
+          <div class="label">前期 Spec + Plan 投入<br>換取後續整個開發週期的準確地圖</div>
+        </div>
+      </div>
+      <div class="conclusion-grid">
+        <div class="conclusion-card positive fragment">
+          <div class="cc-title">💡 真實的工程價值</div>
+          <ul>
+            <li>問題的本質往往在 Review 階段才浮現</li>
+            <li>Superpowers 建立能強制暴露隱藏問題的工程網</li>
+            <li>大幅降低系統上線後的災難與維護成本</li>
+          </ul>
+        </div>
+        <div class="conclusion-card caution fragment">
+          <div class="cc-title">⚡ 對抗直覺反模式</div>
+          <ul>
+            <li>「任務太簡單，不需要設計」← 最危險的想法</li>
+            <li>追求的不是 AI 一發命中</li>
+            <li>而是「讓錯誤在便宜的地方暴露」的系統設計</li>
+          </ul>
+        </div>
+      </div>
+      <div class="fragment" style="text-align:center; margin-top:1em; font-size:0.5em; color:#4fc3f7;
+           font-style:italic; border-top:1px solid rgba(255,255,255,0.1); padding-top:0.8em;">
+        「不是要求 AI 更聰明，而是建立讓它無法犯錯的工程流程。」
+      </div>
+    </section>
+
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.js"></script>
+<script>
+  Reveal.initialize({
+    hash: true,
+    transition: 'slide',
+    transitionSpeed: 'default',
+    backgroundTransition: 'fade',
+    center: true,
+    progress: true,
+    controls: true,
+    slideNumber: 'c/t',
+    plugins: []
+  });
+
+  /* === VIZ 滑桿 === */
+  const slider = document.getElementById('viz-slider');
+  const vizAfter = document.getElementById('viz-after');
+  const divider  = document.getElementById('viz-divider');
+  const lblLeft  = document.getElementById('lbl-left');
+  const lblRight = document.getElementById('lbl-right');
+
+  if (slider) {
+    slider.addEventListener('input', function() {
+      const v = +this.value;
+      vizAfter.style.clipPath = `inset(0 ${100 - v}% 0 0)`;
+      divider.style.left = v + '%';
+      if (lblLeft)  lblLeft.style.opacity  = v > 70 ? Math.max(0, (100 - v) / 30) : 1;
+      if (lblRight) lblRight.style.opacity = v < 30 ? Math.max(0, v / 30) : 1;
+    });
+  }
+</script>
+
+<!-- ===== Firebase：文字雲 ===== -->
+<script type="module">
+  import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js';
+  import {
+    getFirestore, collection, addDoc, onSnapshot,
+    serverTimestamp, query, orderBy
+  } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js';
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyAYQhNavPSce17XtvDC5xnXyl9iUhW9KjA",
+    authDomain: "teacherstudy-109ef.firebaseapp.com",
+    projectId: "teacherstudy-109ef",
+    storageBucket: "teacherstudy-109ef.firebasestorage.app",
+    messagingSenderId: "196599230156",
+    appId: "1:196599230156:web:cfe55d364df3ae1b9d5c69"
+  };
+  const app = initializeApp(firebaseConfig, 'wc-app');
+  const fdb = getFirestore(app);
+  const wordsRef = collection(fdb, 'superpowers_wordcloud');
+
+  const COLORS = ['#4fc3f7','#e8643a','#ffb74d','#81c784','#ce93d8','#80deea','#f48fb1'];
+  let wcData = [];
+
+  window.wcSubmit = async function() {
+    const input = document.getElementById('wc-input');
+    const word = input.value.trim();
+    if (!word) return;
+    const btn = document.getElementById('wc-btn');
+    btn.disabled = true;
+    btn.textContent = '送出中…';
+    try {
+      await addDoc(wordsRef, { word, created_at: serverTimestamp() });
+      input.value = '';
+    } catch(e) { console.error(e); }
+    finally { btn.disabled = false; btn.textContent = '送出 ↵'; }
+  };
+
+  document.getElementById('wc-input')?.addEventListener('keypress', e => {
+    if (e.key === 'Enter') window.wcSubmit();
+  });
+  document.getElementById('wc-btn')?.addEventListener('click', window.wcSubmit);
+
+  onSnapshot(query(wordsRef, orderBy('created_at', 'asc')), snap => {
+    const words = [];
+    snap.forEach(doc => words.push(doc.data().word));
+    const counts = {};
+    words.forEach(w => counts[w] = (counts[w] || 0) + 1);
+    wcData = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+
+    const totalEl  = document.getElementById('wc-total');
+    const uniqueEl = document.getElementById('wc-unique');
+    if (totalEl)  totalEl.textContent  = words.length;
+    if (uniqueEl) uniqueEl.textContent = wcData.length;
+
+    const listEl = document.getElementById('wc-list');
+    if (listEl) {
+      listEl.innerHTML = wcData.slice(0, 12).map(([w, c]) =>
+        `<div style="display:flex;justify-content:space-between;padding:4px 0;
+                     border-bottom:1px solid rgba(255,255,255,0.06);">
+          <span>${w}</span><span style="color:var(--accent);font-weight:700;">${c}</span>
+        </div>`
+      ).join('') || '<div style="color:#555;padding:8px 0;">尚無資料</div>';
+    }
+
+    const empty = document.getElementById('wc-empty');
+    if (empty) empty.style.display = wcData.length > 0 ? 'none' : '';
+    drawWordCloud();
+  });
+
+  function drawWordCloud() {
+    const canvas = document.getElementById('wc-canvas');
+    if (!canvas || typeof WordCloud === 'undefined') return;
+    const rect = canvas.getBoundingClientRect();
+    if (rect.width < 10 || rect.height < 10) return;
+    canvas.width  = rect.width;
+    canvas.height = rect.height;
+    if (wcData.length === 0) return;
+    const maxCount = wcData[0][1];
+    WordCloud(canvas, {
+      list: wcData.map(([w, c]) => [w, Math.max(20, Math.round((c / maxCount) * 80))]),
+      gridSize: 6,
+      weightFactor: 1,
+      fontFamily: '"Microsoft JhengHei", "Noto Sans TC", sans-serif',
+      color: () => COLORS[Math.floor(Math.random() * COLORS.length)],
+      backgroundColor: 'transparent',
+      rotateRatio: 0.3,
+      shuffle: true,
+    });
+  }
+
+  Reveal.on('slidechanged', e => {
+    if (e.currentSlide?.id === 'slide-wordcloud') setTimeout(drawWordCloud, 200);
+  });
+</script>
+
+<!-- ===== Firebase：投票 ===== -->
+<script type="module">
+  import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js';
+  import {
+    getFirestore, doc, setDoc, onSnapshot, serverTimestamp
+  } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js';
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyAYQhNavPSce17XtvDC5xnXyl9iUhW9KjA",
+    authDomain: "teacherstudy-109ef.firebaseapp.com",
+    projectId: "teacherstudy-109ef",
+    storageBucket: "teacherstudy-109ef.firebasestorage.app",
+    messagingSenderId: "196599230156",
+    appId: "1:196599230156:web:cfe55d364df3ae1b9d5c69"
+  };
+  const app2 = initializeApp(firebaseConfig, 'poll-app');
+  const fdb2 = getFirestore(app2);
+
+  const OPTIONS = [
+    { id: 'a', label: '⚡ 少於 30 分鐘（直接衝去寫 code）' },
+    { id: 'b', label: '📝 30–60 分鐘（簡單列個大綱）' },
+    { id: 'c', label: '📐 60–90 分鐘（完整規格 + 計畫）' },
+    { id: 'd', label: '🏗️ 超過 90 分鐘（Superpowers 完整流程）' },
+  ];
+
+  const pollRef = doc(fdb2, 'superpowers_poll', 'results');
+  const userId  = 'user_' + Math.random().toString(36).slice(2, 9);
+  let myVote = null;
+
+  const container = document.getElementById('poll-options');
+  if (container) {
+    OPTIONS.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.id = `poll-btn-${opt.id}`;
+      btn.innerHTML = `
+        <div style="display:flex;align-items:center;gap:12px;">
+          <span style="flex:0 0 22px;height:22px;border-radius:50%;border:2px solid rgba(255,255,255,0.3);
+                       display:flex;align-items:center;justify-content:center;font-size:12px;"
+                id="poll-check-${opt.id}"></span>
+          <span style="flex:1;text-align:left;">${opt.label}</span>
+          <span id="poll-bar-wrap-${opt.id}"
+                style="flex:0 0 130px;height:8px;background:rgba(255,255,255,0.1);border-radius:4px;overflow:hidden;">
+            <div id="poll-bar-${opt.id}" style="height:100%;width:0%;background:var(--accent2);border-radius:4px;transition:width 0.4s;"></div>
+          </span>
+          <span id="poll-pct-${opt.id}" style="flex:0 0 38px;text-align:right;font-size:0.75em;color:#888;">0%</span>
+        </div>
+      `;
+      btn.style.cssText = `width:100%;padding:11px 16px;background:rgba(255,255,255,0.06);
+        border:1px solid rgba(255,255,255,0.12);border-radius:10px;color:#fff;
+        font-size:0.45em;cursor:pointer;font-family:inherit;text-align:left;transition:background 0.2s;`;
+      btn.onmouseenter = () => { if (myVote !== opt.id) btn.style.background = 'rgba(79,195,247,0.1)'; };
+      btn.onmouseleave = () => { if (myVote !== opt.id) btn.style.background = 'rgba(255,255,255,0.06)'; };
+      btn.onclick = () => vote(opt.id);
+      container.appendChild(btn);
+    });
+  }
+
+  async function vote(optId) {
+    myVote = optId;
+    const data = { updated_at: serverTimestamp() };
+    data[`votes.${userId}`] = optId;
+    // Highlight selected button
+    OPTIONS.forEach(o => {
+      const b = document.getElementById(`poll-btn-${o.id}`);
+      if (b) b.style.background = o.id === optId ? 'rgba(79,195,247,0.15)' : 'rgba(255,255,255,0.06)';
+    });
+    try { await setDoc(pollRef, data, { merge: true }); }
+    catch(e) { console.error(e); }
+  }
+
+  onSnapshot(pollRef, snap => {
+    const data  = snap.data() || {};
+    const votes = data.votes || {};
+    const counts = {};
+    OPTIONS.forEach(o => counts[o.id] = 0);
+    Object.values(votes).forEach(v => { if (counts[v] !== undefined) counts[v]++; });
+    const total = Object.values(counts).reduce((a, b) => a + b, 0);
+
+    const totalEl = document.getElementById('poll-total');
+    if (totalEl) totalEl.textContent = total;
+
+    OPTIONS.forEach(opt => {
+      const pct = total > 0 ? Math.round((counts[opt.id] / total) * 100) : 0;
+      const bar   = document.getElementById(`poll-bar-${opt.id}`);
+      const pctEl = document.getElementById(`poll-pct-${opt.id}`);
+      const check = document.getElementById(`poll-check-${opt.id}`);
+      if (bar)   bar.style.width = pct + '%';
+      if (pctEl) pctEl.textContent = pct + '%';
+      if (check && myVote === opt.id) {
+        check.textContent = '✓';
+        check.style.background   = 'var(--accent2)';
+        check.style.borderColor  = 'var(--accent2)';
+        check.style.color        = '#0d1117';
+      }
+    });
+  });
+</script>
+
+</body>
+</html>
